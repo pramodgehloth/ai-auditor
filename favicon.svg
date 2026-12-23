@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AI Auditor Icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+    <linearGradient id="spectrum" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2997ff" />
+      <stop offset="38%" stop-color="#8e61ff" />
+      <stop offset="72%" stop-color="#ff375f" />
+      <stop offset="100%" stop-color="#ff9f0a" />
+    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="38%" r="46%">
+      <stop offset="0%" stop-color="#8e61ff" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+    </linearGradient>
+  </defs>
+
+  <!-- Apple-style squircle tile -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#aura)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="url(#rim)" stroke-width="1.5" />
+
+  <!-- Luminous Shield Silhouette -->
+  <path
+    d="M32 11.5 L50 18.8 V31.6 C50 42.6 42.4 50.1 32 53.5 C21.6 50.1 14 42.6 14 31.6 V18.8 Z"
+    fill="url(#spectrum)"
+    fill-opacity="0.16"
+    stroke="url(#spectrum)"
+    stroke-width="3.6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Crisp Audited Checkmark -->
+  <path
+    d="M23.8 32.6 L29.6 38.4 L40.8 25.8"
+    fill="none"
+    stroke="#f5f5f7"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Subtle AI 4-point Sparkle -->
+  <path
+    d="M46 13.5 L47.2 16.3 L50 17.5 L47.2 18.7 L46 21.5 L44.8 18.7 L42 17.5 L44.8 16.3 Z"
+    fill="#f5f5f7"
+  />
+</svg>

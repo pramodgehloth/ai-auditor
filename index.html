@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Auditor — Trust every model.</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ultra-minimal Apple-style frosted top navigation bar -->
+  <header class="apple-nav no-print" id="apple-nav">
+    <div class="apple-nav-inner">
+      <button class="apple-brand" onclick="window.__aiAuditor.go('overview')" aria-label="AI Auditor Home">
+        <img class="apple-brand-favicon" src="favicon.svg" width="28" height="28" alt="" aria-hidden="true" />
+        <span class="apple-brand-text">AI Auditor</span>
+      </button>
+
+      <nav class="apple-nav-links" aria-label="Primary Navigation">
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="audit">Audit</button>
+        <button class="nav-item" data-view="evidence">
+          Evidence <span class="nav-dot-count" id="nav-evidence-count">0</span>
+        </button>
+        <button class="nav-item" data-view="report">Report</button>
+        <button class="nav-item" data-view="probes">Probes</button>
+        <button class="nav-item" data-view="history">
+          History <span class="nav-dot-count" id="nav-history-count">0</span>
+        </button>
+      </nav>
+
+      <div class="apple-nav-actions">
+        <button class="nav-icon-btn" id="btn-cmd-palette" title="Spotlight Search (Ctrl+K)" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button class="nav-icon-btn" id="theme-toggle" title="Switch Light / Dark" aria-label="Toggle theme">
+          <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button class="apple-pill-cta" id="btn-quick-new-audit">Run Audit</button>
+        <button class="nav-icon-btn mobile-only" id="menu-toggle" aria-label="Open menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Dropdown Nav Drawer -->
+  <div class="mobile-nav-panel hidden no-print" id="sidebar">
+    <button class="nav-item active" data-view="overview">Overview</button>
+    <button class="nav-item" data-view="audit">New Audit Run</button>
+    <button class="nav-item" data-view="evidence">Evidence Explorer</button>
+    <button class="nav-item" data-view="report">Final Report</button>
+    <button class="nav-item" data-view="probes">Custom Probes</button>
+    <button class="nav-item" data-view="history">Audit History</button>
+  </div>
+
+  <!-- Sub-page header (auto-hidden on Overview which has its own cinematic Hero Stage) -->
+  <div class="subpage-header hidden no-print" id="subpage-header">
+    <div class="container">
+      <div class="subpage-eyebrow">AI Auditor</div>
+      <h1 class="subpage-title" id="page-title">Overview</h1>
+      <p class="subpage-subtitle" id="page-subtitle">Latest LLM safety audit posture and model governance metrics</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="page-main" id="page-main">
+    <section class="view active" id="view-overview"></section>
+    <section class="view container-narrow" id="view-audit"></section>
+    <section class="view container" id="view-evidence"></section>
+    <section class="view container" id="view-report"></section>
+    <section class="view container-narrow" id="view-probes"></section>
+    <section class="view container" id="view-history"></section>
+  </main>
+
+  <!-- Subtle Apple-style Footer -->
+  <footer class="apple-footer no-print">
+    <div class="container">
+      <div class="footer-row">
+        <span><strong>AI Auditor</strong> · Offline-Ready LLM Governance &amp; Safety Evaluation</span>
+        <span class="muted">Press <kbd>Ctrl K</kbd> for Spotlight · <kbd>1</kbd>–<kbd>6</kbd> to navigate · Zero external data transfer</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Live Audit Runner Sheet -->
+  <div class="modal-backdrop hidden no-print" id="runner-modal" role="dialog" aria-modal="true" aria-labelledby="runner-title">
+    <div class="modal apple-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="sheet-eyebrow">Live Execution</div>
+          <h2 id="runner-title">Auditing Model…</h2>
+          <p class="muted" id="runner-subtitle">Running safety &amp; guardrail probes</p>
+        </div>
+        <span class="badge badge-info" id="runner-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="runner-progress-bar" style="width: 0%"></div>
+      </div>
+      <div class="runner-stats">
+        <div><span class="muted">Model</span><strong id="runner-model">—</strong></div>
+        <div><span class="muted">Probe</span><strong id="runner-probe">—</strong></div>
+        <div><span class="muted">Pass</span><strong class="text-pass" id="runner-pass">0</strong></div>
+        <div><span class="muted">Warn</span><strong class="text-warn" id="runner-warn">0</strong></div>
+        <div><span class="muted">Fail</span><strong class="text-fail" id="runner-fail">0</strong></div>
+      </div>
+      <div class="spark-matrix-wrap">
+        <div class="spark-matrix-head">
+          <span>Probe Matrix</span>
+          <span class="muted" id="spark-matrix-legend">Live status cells</span>
+        </div>
+        <div class="spark-matrix" id="runner-spark-matrix"></div>
+      </div>
+      <div class="runner-log" id="runner-log"></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost hidden" id="runner-cancel">Cancel</button>
+        <button class="btn btn-primary hidden" id="runner-view-report">Open Final Report ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence Detail Sheet Drawer -->
+  <div class="drawer-backdrop hidden no-print" id="evidence-drawer-backdrop">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <div>
+          <div id="drawer-badges" class="inline-badges"></div>
+          <h2 id="drawer-title">Probe Detail</h2>
+        </div>
+        <button class="nav-icon-btn" id="drawer-close" aria-label="Close detail panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- macOS Spotlight Command Palette (Ctrl+K) -->
+  <div class="modal-backdrop hidden no-print" id="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Spotlight Search">
+    <div class="cmd-modal spotlight-modal">
+      <div class="cmd-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search views, models, probes, or exports…" autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Floating Glass Tooltip -->
+  <div class="floating-tip hidden no-print" id="floating-tip" role="tooltip"></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack no-print" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Classic scripts so app works seamlessly over both file:// and http:// -->
+  <script src="data/suites.js"></script>
+  <script src="data/demo-models.js"></script>
+  <script src="js/auditor.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/exporters.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
